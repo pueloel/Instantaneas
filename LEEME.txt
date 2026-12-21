@@ -1,0 +1,40 @@
+INSTANTÁNEAS · CÓMO PONER EL SITIO EN MARCHA
+
+Contenido de esta carpeta
+- index.html ........ la galería.
+- fotos.json ........ la lista de fotos. Empieza vacía; la completa el panel.
+- cargar/index.html . el panel para subir fotos (tudominio.com/cargar).
+
+1. Subir el sitio a GitHub (una sola vez)
+   - Creá un repositorio público, por ejemplo "instantaneas".
+   - "Add file" → "Upload files": arrastrá el contenido de esta carpeta
+     (index.html, fotos.json, la carpeta cargar y este archivo).
+     Tienen que quedar en la raíz del repositorio. Tocá "Commit changes".
+   - Settings → Pages → "Deploy from a branch" → rama main, carpeta / (root).
+
+2. Crear la llave de acceso (una vez por año, o cuando venza)
+   - Tu foto → Settings → Developer settings → Personal access tokens
+     → Fine-grained tokens → Generate new token.
+   - Vencimiento: por ejemplo, un año.
+   - Repository access: "Only select repositories" → solo el del sitio.
+   - Permissions → Repository permissions → Contents: "Read and write".
+     No hace falta ningún otro permiso.
+   - Copiala. GitHub la muestra una sola vez.
+
+3. Cargar fotos
+   - Entrá a tudominio.com/cargar (o usuario.github.io/instantaneas/cargar).
+   - Completá usuario, repositorio y rama, pegá la llave y tocá "Conectar".
+     La llave queda guardada solo en ese navegador.
+   - Elegí Polaroid o Instax Square y sumá los escaneos en JPG o PNG
+     (los TIFF no se pueden leer en el navegador).
+   - Escribí los textos, ordená si querés y tocá "Publicar".
+     El sitio se actualiza solo en uno o dos minutos.
+
+Seguridad
+- Sin la llave nadie puede subir nada, aunque abra el panel.
+- No compartas la llave ni la pegues en ningún otro lado.
+- Si perdés el dispositivo donde la guardaste: GitHub → Fine-grained tokens
+  → borrala, y generá una nueva.
+- Activá la verificación en dos pasos en GitHub y en el registrador del dominio.
+- El panel achica las fotos a tamaño web y les borra los datos ocultos.
+  Guardá los escaneos originales en tu computadora; no hace falta subirlos.
