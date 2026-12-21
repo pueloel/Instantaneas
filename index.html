@@ -26,6 +26,7 @@ header>*{pointer-events:auto}
 .brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
 h1{margin:0;font-size:18px;font-weight:500;letter-spacing:-.02em}
 .brand span{color:var(--mut);font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #tabs{display:flex;gap:20px}
 #tabs button{background:none;border:0;padding:8px 0;color:var(--mut);position:relative;white-space:nowrap;transition:color .25s}
 #tabs button::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--ink);transform:scaleX(0);transition:transform .35s var(--ease)}
@@ -40,7 +41,7 @@ h1{margin:0;font-size:18px;font-weight:500;letter-spacing:-.02em}
 }
 </style>
 <header id="hdr">
-  <div class="brand"><h1>Instantáneas</h1><span>Fotos de muestra</span></div>
+  <div class="brand"><h1 class="sr">Instantáneas</h1><span>Fotos de muestra</span></div>
   <nav id="tabs" aria-label="Formato">
     <button data-t="polaroid" aria-pressed="true">Polaroid<small id="n-polaroid"></small></button>
     <button data-t="instax" aria-pressed="false">Instax<span class="lg"> Square</span><small id="n-instax"></small></button>
