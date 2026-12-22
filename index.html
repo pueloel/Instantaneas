@@ -85,6 +85,7 @@ main.filas .card:hover{transform:translateY(-5px);box-shadow:0 30px 50px -14px r
 #dock{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20}
 #ctx{display:flex;align-items:center;gap:4px;white-space:nowrap}
 #ctx:empty{display:none}
+main.cinta~#dock #ctx{padding:2px 6px;border-radius:999px;background:rgba(12,12,12,.62);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .ib{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--mut);transition:color .2s,background .2s}
 .ib:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -275,6 +276,8 @@ function buildPath(P){
   const m=spline(P.pts),b=spline(P.back),r=P.pts.length-1;
   return{m,b,focusS:m.len[Math.round(P.focus/r*1200)],bTot:b.total/1.4675};
 }
+/* Giro maximo (en radianes) de las fotos que salen hacia adelante: mas chico = mas de frente */
+const FRENTE=.36;
 const PB={};
 function at1(path,sv){
   const {pts,len}=path;let lo=0,hi=len.length-1;
@@ -314,7 +317,7 @@ function place(){
     const sv=path.focusS-d*gap*(d<0?path.k:1);c.dataset.ex=d<-.5?1:'';
     if(sv<0||sv>uT){c.style.visibility='hidden';return}
     c.style.visibility='';
-    const [x,y,z,yaw,pitch]=at(path,sv);
+    const [x,y,z,yaw0,pitch0]=at(path,sv),yaw=yaw0>0?FRENTE*Math.tanh(yaw0/FRENTE):yaw0,pitch=pitch0*(1-.75*Math.max(0,Math.min(1,yaw0/.7)));
     c.style.zIndex=String(Math.round(z*C)+100000);
     c.style.transform=`perspective(${E}px) translate3d(${(x*C*path.xs).toFixed(1)}px,${(y*C).toFixed(1)}px,${(z*C).toFixed(1)}px) rotateY(${yaw.toFixed(4)}rad) rotateX(${pitch.toFixed(4)}rad) scale(.9)`;
     let o=Math.min(1,(uT-sv)/(gap*2.5));
@@ -323,7 +326,10 @@ function place(){
     if(n>2)o=Math.min(o,Math.pow(Math.max(0,(d+back+.5)/.8),1.6));
     if(R.cont&&sv>path.focusS+5*gap&&sv<=mT)o=Math.min(o,Math.max(0,1-(sv-path.focusS-5*gap)/(2*gap)));
     if(R.cont&&sv>mT)o=Math.min(o,(sv-mT)/(gap*2));
-    c.style.opacity=Math.max(0,o).toFixed(3);
+    /* Salida: se difuminan entre el 38 % y el 80 % del tramo de adelante */
+    const q=Math.max(0,Math.min(1,(-d/(back+.5)-.38)/.42)),fuera=n>2?q*q*(3-2*q):0;
+    o=Math.min(o,1-fuera);c.style.filter=fuera>.01?`blur(${(fuera*2.5).toFixed(1)}px)`:'';
+    c.style.opacity=Math.max(0,o).toFixed(3);c.style.pointerEvents=o<.25?'none':'';
   });
   if(path.adj!==ck&&w&&n){
     path.adj=ck;const mr=main.getBoundingClientRect();let l0=1e9,r0=-1e9;
@@ -492,7 +498,7 @@ function endDrag(e){
   }
   if(mode==='cinta'){
     if(d.moved<6){
-      if(d.c){const i=+d.c.dataset.i;i===md(Math.round(off))?(cancelAnimationFrame(raf),raf=0,off=tgt=Math.round(off),place(),pauseDrift(),openV(i)):go(near(i))}else go(Math.round(off));
+      if(d.c){tgt=off;pauseDrift();openV(+d.c.dataset.i)}else go(Math.round(off));
     }else go(Math.round(off+d.vy*3.2));
   }else if(d.c){
     d.c.classList.remove('up');
