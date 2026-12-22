@@ -44,6 +44,9 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--ink);outline-
 .trow button.sm{height:34px;padding:0 12px;font-size:13px}
 #scount{font-size:13px;color:var(--mut);margin-right:auto}
 .selbar button{display:none}
+.selbar.has{background:#0f1a2e;border:1px solid rgba(77,141,255,.45);border-radius:12px;padding:6px 8px}
+.selbar.has #scount{color:var(--ink)}
+body.lassoing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 .selbar.has button{display:inline-block}
 .selbar .always{display:inline-block}
 .hint{font-size:12px;color:var(--mut);margin:-4px 0 10px}
@@ -67,7 +70,7 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--ink);outline-
 .tile.drop-l{box-shadow:-4px 0 0 #4d8dff}
 .tile.drop-r{box-shadow:4px 0 0 #4d8dff}
 .tile.dragging{opacity:.4}
-.lasso{position:absolute;border:1px solid #4d8dff;background:rgba(77,141,255,.15);pointer-events:none;z-index:5}
+.lasso{position:fixed;border:1px solid #4d8dff;background:rgba(77,141,255,.15);pointer-events:none;z-index:5}
 .more{display:flex;justify-content:center;margin-top:14px}
 #ed{position:fixed;inset:0;z-index:40;display:none;background:rgba(5,5,5,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #ed.on{display:grid;place-items:center}
@@ -138,8 +141,8 @@ details ol{padding-left:20px}
         <button class="sm always" id="sall">Seleccionar todas</button>
         <button class="sm" id="snone">Ninguna</button>
         <button class="sm" id="sedit">Editar</button>
-        <button class="sm" id="topol">Polaroid</button>
-        <button class="sm" id="toins">Instax</button>
+        <button class="sm" id="topol">Pasar a Polaroid</button>
+        <button class="sm" id="toins">Pasar a Instax</button>
         <button class="sm" id="tofirst">Al principio</button>
         <button class="sm" id="tolast">Al final</button>
         <button class="sm" id="sdel">Quitar</button>
@@ -273,7 +276,7 @@ const refmt=()=>fotos.filter(f=>!adds.has(f.id)&&!dels.has(f.id)&&was.get(f.id)!
 const PAGE=120;
 let view='todas',query='',shown=PAGE,edIdx=-1;
 const fine=matchMedia('(pointer:fine)').matches;
-$('#hint').textContent=fine?'Clic para seleccionar · Mayúsculas + clic selecciona un rango · arrastrá sobre el fondo para seleccionar varias · arrastrá una foto para cambiarla de lugar · lápiz o doble clic para editar':'Tocá para seleccionar · tocá el lápiz para editar el texto, el formato o el lugar';
+$('#hint').textContent=fine?'Clic: elige una · Ctrl + clic: suma o saca · Mayúsculas + clic: un rango · arrastrá desde cualquier lugar libre de la página para marcar varias (con Ctrl se suman) · arrastrá una foto para moverla · doble clic o lápiz para editar · Ctrl + A: todas · Esc: ninguna':'Tocá para seleccionar · tocá el lápiz para editar el texto, el formato o el lugar';
 const srcOf=f=>adds.get(f.id)?.data||('../'+f.archivo);
 const norm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function match(f){
@@ -300,6 +303,9 @@ function tools(){
   $('#scount').textContent=n?n+(n>1?' seleccionadas':' seleccionada'):'';
   $('#sall').textContent=allVis?'Deseleccionar visibles':(view==='todas'&&!query?'Seleccionar todas':'Seleccionar visibles');
   $('#sedit').style.display=n===1?'':'none';
+  const fm=new Set(fotos.filter(f=>sel.has(f.id)).map(f=>f.formato));
+  $('#topol').style.display=n&&!(fm.size===1&&fm.has('polaroid'))?'':'none';
+  $('#toins').style.display=n&&!(fm.size===1&&fm.has('instax'))?'':'none';
   const undo=n>0&&[...sel].every(id=>dels.has(id));
   $('#sdel').textContent=undo?'No quitar':'Quitar';
   document.querySelectorAll('#selbar button:not(.always)').forEach(b=>b.disabled=busy);
@@ -350,39 +356,66 @@ function render(){
   $('#more').hidden=vis.length<=shown;
   tools();status();
 }
-/* Selección: clic, Mayúsculas + clic, teclado */
+/* Selección como en Windows: clic elige una, Ctrl suma o saca, Mayúsculas elige un rango. En pantallas táctiles cada toque suma o saca. */
+let anchor=null;
 $('#tiles').addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t||lasso.moved)return;
-  const id=t.dataset.id,vis=visible().map(f=>f.id);
-  if(e.shiftKey&&last&&vis.includes(last)){
-    const a=vis.indexOf(last),b=vis.indexOf(id);vis.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>sel.add(x));
-  }else sel.has(id)?sel.delete(id):sel.add(id);
+  const id=t.dataset.id,vis=visible().map(f=>f.id),add=e.ctrlKey||e.metaKey;
+  if(e.shiftKey&&anchor&&vis.includes(anchor)){
+    if(!add)sel.clear();
+    const a=vis.indexOf(anchor),b=vis.indexOf(id);vis.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>sel.add(x));
+  }else if(add||!fine){sel.has(id)?sel.delete(id):sel.add(id);anchor=id}
+  else{const only=sel.size===1&&sel.has(id);sel.clear();if(!only)sel.add(id);anchor=id}
   last=id;tools();
 });
 $('#tiles').addEventListener('dblclick',e=>{const t=e.target.closest('.tile');if(t)openEd(fotos.findIndex(f=>f.id===t.dataset.id))});
 $('#tiles').addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(!t)return;if(e.key===' '){e.preventDefault();t.click()}if(e.key==='Enter'){e.preventDefault();openEd(fotos.findIndex(f=>f.id===t.dataset.id))}});
-/* Selección por arrastre sobre el fondo (computadora) */
+/* Selección por arrastre desde cualquier lugar libre de la página (computadora) */
 const lasso={on:false,moved:false};
-$('#tiles').addEventListener('pointerdown',e=>{
-  if(!fine||e.button!==0||e.target.closest('.tile'))return;
-  const T=$('#tiles'),r=T.getBoundingClientRect();
-  Object.assign(lasso,{on:true,moved:false,x:e.clientX-r.left,y:e.clientY-r.top,base:e.shiftKey?new Set(sel):new Set()});
-  lasso.el=document.createElement('div');lasso.el.className='lasso';T.append(lasso.el);
-  T.setPointerCapture(e.pointerId);
+const freeSpot=el=>!el.closest('.tile,button,input,label,a,select,textarea,#ed,.bar,.tools,#conn,#add,.drop');
+document.addEventListener('pointerdown',e=>{
+  if(!fine||e.button!==0||$('#cur').hidden||$('#ed').classList.contains('on')||!freeSpot(e.target))return;
+  const cur=$('#cur').getBoundingClientRect(),tr=$('#tools').getBoundingClientRect();
+  if(e.clientY<tr.bottom||e.clientY>cur.bottom+40)return; /* solo a la altura de la grilla */
+  e.preventDefault();
+  const add=e.ctrlKey||e.metaKey||e.shiftKey;
+  Object.assign(lasso,{on:true,moved:false,x:e.clientX,y:e.clientY+scrollY,cx:e.clientX,cy:e.clientY,base:add?new Set(sel):new Set(),add,id:e.pointerId});
+  lasso.el=document.createElement('div');lasso.el.className='lasso';document.body.append(lasso.el);document.body.classList.add('lassoing');
 });
-$('#tiles').addEventListener('pointermove',e=>{
-  if(!lasso.on)return;
-  const T=$('#tiles'),r=T.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(Math.hypot(x-lasso.x,y-lasso.y)>4)lasso.moved=true;
-  const L=Math.min(x,lasso.x),Tp=Math.min(y,lasso.y),W=Math.abs(x-lasso.x),H=Math.abs(y-lasso.y);
-  Object.assign(lasso.el.style,{left:L+'px',top:Tp+'px',width:W+'px',height:H+'px'});
+function paintLasso(){
+  const x=lasso.cx,y=lasso.cy,y0=lasso.y-scrollY;
+  const L=Math.min(x,lasso.x),T=Math.min(y,y0),W=Math.abs(x-lasso.x),H=Math.abs(y-y0);
+  Object.assign(lasso.el.style,{left:L+'px',top:T+'px',width:W+'px',height:H+'px'});
+  if(!lasso.moved)return;
   sel=new Set(lasso.base);
-  T.querySelectorAll('.tile').forEach(t=>{const b=t.getBoundingClientRect(),bl=b.left-r.left,bt=b.top-r.top;
-    if(bl<L+W&&bl+b.width>L&&bt<Tp+H&&bt+b.height>Tp)sel.add(t.dataset.id)});
+  document.querySelectorAll('#tiles .tile').forEach(t=>{const b=t.getBoundingClientRect();
+    if(b.left<L+W&&b.right>L&&b.top<T+H&&b.bottom>T)sel.add(t.dataset.id)});
   tools();
+}
+document.addEventListener('pointermove',e=>{
+  if(!lasso.on||e.pointerId!==lasso.id)return;
+  lasso.cx=e.clientX;lasso.cy=e.clientY;
+  if(Math.hypot(e.clientX-lasso.x,e.clientY+scrollY-lasso.y)>5)lasso.moved=true;
+  paintLasso();
 });
-const endLasso=()=>{if(!lasso.on)return;lasso.on=false;lasso.el?.remove();setTimeout(()=>lasso.moved=false,0)};
-$('#tiles').addEventListener('pointerup',endLasso);$('#tiles').addEventListener('pointercancel',endLasso);
+/* Si se arrastra cerca del borde de la ventana, la página se desplaza sola */
+(function auto(){
+  if(lasso.on){const m=60,v=lasso.cy<m?-(m-lasso.cy)/3:lasso.cy>innerHeight-m?(lasso.cy-innerHeight+m)/3:0;if(v){scrollBy(0,v);paintLasso()}}
+  requestAnimationFrame(auto);
+})();
+const endLasso=e=>{
+  if(!lasso.on||(e&&e.pointerId!==lasso.id))return;
+  lasso.on=false;lasso.el?.remove();document.body.classList.remove('lassoing');
+  if(!lasso.moved&&!lasso.add){sel.clear();anchor=null;tools()} /* clic en un lugar libre: no queda ninguna elegida */
+  setTimeout(()=>lasso.moved=false,0);
+};
+document.addEventListener('pointerup',endLasso);document.addEventListener('pointercancel',endLasso);
+/* Teclado: Ctrl + A elige todas las visibles, Esc ninguna */
+document.addEventListener('keydown',e=>{
+  if($('#cur').hidden||$('#ed').classList.contains('on')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();visible().forEach(f=>sel.add(f.id));tools()}
+  else if(e.key==='Escape'&&sel.size){sel.clear();anchor=null;tools()}
+});
 /* Reordenar arrastrando (computadora): mueve la foto, o todas las seleccionadas si la arrastrada está seleccionada */
 let dragIds=null;
 $('#tiles').addEventListener('dragstart',e=>{
