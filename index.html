@@ -634,6 +634,45 @@ function closeV(){
     viewer.classList.remove('on');ghost(null);vcard.style.transform='';closing=0;
   },reduce?0:480);
 }
+/* La foto acompaña al dedo; al soltarla sigue de largo hacia ese lado y desde ahí vuelve a su lugar */
+const vbg=$('#vbg');
+function pull(dx,dy){
+  const k=Math.min(1,Math.hypot(dx,dy)/500);
+  vcard.style.transition='none';vcard.style.transform=`translate(${dx}px,${dy}px) scale(${1-.14*k})`;
+  vbg.style.transition='none';vbg.style.opacity=1-.55*k;
+}
+function unpull(){vcard.style.transition='';vcard.style.transform='none';vbg.style.transition='';vbg.style.opacity=''}
+function throwV(dx,dy,vx,vy){
+  if(reduce||!vcard.animate){unpull();closeV();return}
+  if(!viewer.classList.contains('on')||closing)return;
+  const el=cards[vi];if(mode==='filas'&&el)el.scrollIntoView({block:'nearest'});
+  const s0=1-.14*Math.min(1,Math.hypot(dx,dy)/500),t=fromTransform(el,vi);
+  const m=t.match(/translate\((.+?)px,(.+?)px\) scale\((.+?)\) rotate\((.+?)deg\)/),[hx,hy,hs,ha]=m?m.slice(1).map(Number):[0,0,.94,0];
+  /* impulso: al menos un empujón visible, sin que la foto se pierda fuera de la pantalla */
+  let v=Math.hypot(vx,vy),ux=vx,uy=vy;if(v<.35){ux=dx;uy=dy}
+  const u=Math.hypot(ux,uy)||1,T=680,tau=170,far=Math.min(innerHeight,innerWidth*1.6)*.34;
+  v=Math.max(.7,Math.min(far/tau,v));ux=ux/u*v;uy=uy/u*v;
+  const kf=[];for(let i=0;i<=34;i++){
+    const q=i/34,c=tau*(1-Math.exp(-q*T/tau)),w=Math.max(0,Math.min(1,(q-.1)/.9)),b=w*w*w*(w*(6*w-15)+10),tilt=Math.max(-9,Math.min(9,ux*7))*Math.sin(Math.PI*Math.min(1,q*1.1));
+    kf.push({transform:`translate(${((dx+ux*c)*(1-b)+hx*b).toFixed(1)}px,${((dy+uy*c)*(1-b)+hy*b).toFixed(1)}px) scale(${(s0+(hs-s0)*b).toFixed(4)}) rotate(${(ha*b+tilt).toFixed(2)}deg)`});
+  }
+  vcard.style.transition='none';vcard.style.transform=t;
+  const an=vcard.animate(kf,{duration:T,easing:'linear'});
+  vbg.style.transition='';vbg.style.opacity='';viewer.classList.remove('vis');
+  pauseDrift(T+400);
+  closing=setTimeout(()=>{viewer.classList.remove('on');ghost(null);an.cancel();vcard.style.transform='';vcard.style.transition='';closing=0},T);
+}
+function slideV(d,dx,dy){
+  /* de costado se pasa de foto: una sale para el lado del dedo y la otra entra por el opuesto */
+  unpull();
+  if(!reduce&&vcard.animate){
+    vcard.style.transition='none';
+    vcard.animate([{transform:`translate(${dx}px,${dy}px)`,opacity:1},{transform:`translate(${dx-d*innerWidth*.45}px,${dy}px)`,opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'}).onfinish=e=>{
+      e.target.cancel();vcard.animate([{transform:`translate(${d*70}px,0)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});vcard.style.transition='';
+    };
+  }
+  stepV(d);
+}
 $('#vprev').addEventListener('click',()=>stepV(-1));
 $('#vnext').addEventListener('click',()=>stepV(1));
 $('#vclose').addEventListener('click',closeV);
@@ -645,10 +684,11 @@ viewer.addEventListener('pointerdown',e=>{
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   viewer.setPointerCapture(e.pointerId);
   if(ptrs.size===2){
+    if(g&&g.type==='one'&&z.s<=1){vcard.style.transition='none';vcard.style.transform='none';vbg.style.opacity=''}
     const [a,b]=[...ptrs.values()],m=mid(a,b),c=vc();
     g={type:'pinch',d0:Math.max(1,dist(a,b)),s0:z.s,px:(m.x-c.x-z.x)/z.s,py:(m.y-c.y-z.y)/z.s};
   }else if(ptrs.size===1){
-    g={type:'one',x0:e.clientX,y0:e.clientY,zx:z.x,zy:z.y,moved:0,onCard:!!e.target.closest('#vcard')};
+    g={type:'one',x0:e.clientX,y0:e.clientY,zx:z.x,zy:z.y,moved:0,tr:[[performance.now(),e.clientX,e.clientY]],onCard:!!e.target.closest('#vcard')};
   }
 });
 viewer.addEventListener('pointermove',e=>{
@@ -659,7 +699,8 @@ viewer.addEventListener('pointermove',e=>{
     z={s:ns,x:m.x-c.x-g.px*ns,y:m.y-c.y-g.py*ns};applyZ(false);
   }else if(g.type==='one'){
     const dx=e.clientX-g.x0,dy=e.clientY-g.y0;g.moved=Math.max(g.moved,Math.hypot(dx,dy));
-    if(z.s>1){z.x=g.zx+dx;z.y=g.zy+dy;applyZ(false)}
+    g.tr.push([performance.now(),e.clientX,e.clientY]);if(g.tr.length>12)g.tr.shift();
+    if(z.s>1){z.x=g.zx+dx;z.y=g.zy+dy;applyZ(false)}else if(g.moved>=6)pull(dx,dy);
   }
 });
 function vEnd(e){
@@ -684,8 +725,11 @@ function vEnd(e){
     }else closeV();
     return;
   }
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))stepV(dx<0?1:-1);
-  else if(dy>90)closeV();
+  if(e.type==='pointercancel'){unpull();return}
+  const now=performance.now(),o=G.tr.find(q=>now-q[0]<90)||[now,p.x,p.y],dt=Math.max(16,now-o[0]),vx=(p.x-o[1])/dt,vy=(p.y-o[2])/dt;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.7)slideV(dx<0?1:-1,dx,dy);
+  else if(Math.hypot(dx,dy)>80||(Math.hypot(dx,dy)>30&&Math.hypot(vx,vy)>.5&&vx*dx+vy*dy>0))throwV(dx,dy,vx,vy);
+  else unpull();
 }
 viewer.addEventListener('pointerup',vEnd);
 viewer.addEventListener('pointercancel',vEnd);
