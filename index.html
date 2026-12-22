@@ -116,10 +116,6 @@ main.filas .card:hover{transform:translateY(-5px);box-shadow:0 30px 50px -14px r
 #vcol{display:flex;flex-direction:column;align-items:center;gap:18px}
 #vcap{pointer-events:auto;min-height:22px;max-width:min(88vw,520px);text-align:center;color:var(--ink);font-size:15px;line-height:1.45}
 #vcap:empty{display:none}
-#vcap input{font:inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:min(80vw,420px);text-align:center;font-size:16px;outline:none}
-#vcap input:focus{border-color:rgba(255,255,255,.35)}
-#vedit{right:70px;top:max(18px,env(safe-area-inset-top))}
-#viewer.editing #vprev,#viewer.editing #vnext{opacity:0;pointer-events:none}
 #vcard{position:relative;pointer-events:auto;width:min(88vw,calc(64svh * var(--ar)));aspect-ratio:var(--ar);transform-origin:50% 50%;transition:transform .5s var(--ease);will-change:transform}
 #vz{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
 #vz img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px;box-shadow:0 40px 90px -20px rgba(0,0,0,.95);transition:opacity .18s}
@@ -146,7 +142,6 @@ main.filas .card:hover{transform:translateY(-5px);box-shadow:0 30px 50px -14px r
   
   <button class="vb vui" id="vprev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
   <button class="vb vui" id="vnext" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button class="vb vui" id="vedit" aria-label="Escribir texto" title="Escribir texto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>
   <button class="vb vui" id="vclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 
@@ -165,7 +160,7 @@ let store={boards:{},caps:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)store={boards:s.boards||{},caps:s.caps||{}}}catch(e){}
 /* Textos de las fotos: id → texto. Los de muestra son inventados. */
 const CAPS={p1:'Costanera, a la tarde',p2:'Primer cartucho del año',p4:'Bahía Blanca',i1:'Cumpleaños',i3:'La terraza de siempre',i6:'Domingo'};
-const capOf=id=>store.caps[id]??CAPS[id]??'';
+const capOf=id=>CAPS[id]??'';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 
@@ -573,21 +568,6 @@ function fromTransform(el,i){
 }
 function ghost(el){if(ghostEl)ghostEl.classList.remove('ghost');ghostEl=el;if(el)el.classList.add('ghost')}
 function setCap(){const t=capOf(L[vi].id);$('#vcap').textContent=t}
-function editCap(){
-  const box=$('#vcap'),it=L[vi];if(!it||box.querySelector('input'))return;
-  viewer.classList.add('editing');
-  box.innerHTML='<input type="text" maxlength="120" placeholder="Escribí un texto para esta foto" aria-label="Texto de la foto">';
-  const inp=box.querySelector('input');inp.value=capOf(it.id);inp.focus();
-  const done=keep=>{
-    if(!box.contains(inp))return;
-    if(keep){const v=inp.value.trim();if(v===(CAPS[it.id]??''))delete store.caps[it.id];else store.caps[it.id]=v;save();
-      const fc=main.querySelector(`figcaption[data-c="${vi}"]`);if(fc)fc.textContent=capOf(it.id);
-      cards[vi]?.setAttribute('aria-label',capOf(it.id)||FMT[it.fmt].name+' '+(vi+1));}
-    viewer.classList.remove('editing');setCap();
-  };
-  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)});
-  inp.addEventListener('blur',()=>done(true));
-}
 function vInfo(){
   setCap();
   const it=L[vi],f=FMT[it.fmt];
@@ -634,7 +614,6 @@ function closeV(){
 $('#vprev').addEventListener('click',()=>stepV(-1));
 $('#vnext').addEventListener('click',()=>stepV(1));
 $('#vclose').addEventListener('click',closeV);
-$('#vedit').addEventListener('click',editCap);
 
 const ptrs=new Map();let g=null,lastTap=0;
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
