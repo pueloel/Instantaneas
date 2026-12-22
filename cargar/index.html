@@ -46,6 +46,12 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--ink);outline-
 .item input{padding:8px 10px;font-size:15px}
 .item .acts{display:flex;gap:4px}
 .item .acts button{width:38px;height:38px;padding:0;display:grid;place-items:center}
+.item.sel{border-color:rgba(255,255,255,.55);background:#1a1a1a}
+.pick{position:relative;margin:0;cursor:pointer;line-height:0}
+.pick input{position:absolute;left:4px;top:4px;width:22px;height:22px;margin:0;accent-color:#2f7df6;cursor:pointer}
+.tools{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#050505;padding:10px 0;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.tools button{height:38px;padding:0 14px;font-size:14px}
+.tools span{font-size:13px;color:var(--mut);margin-right:auto}
 .item.del{opacity:.4}
 .item.del input{text-decoration:line-through}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -91,7 +97,14 @@ details ol{padding-left:20px}
 
   <section id="cur" hidden>
     <h2>Fotos del sitio</h2>
-    <p>Escribí el texto de cada foto, cambiá el orden con las flechas o marcá las que quieras quitar. Nada cambia en el sitio hasta que toques "Publicar".</p>
+    <p>Escribí el texto de cada foto, cambiá el orden con las flechas o tildá varias para cambiarles el formato o quitarlas juntas. Con la tecla Mayúsculas se tildan todas las que hay entre una y otra. Nada cambia en el sitio hasta que toques "Publicar".</p>
+    <div class="tools" id="tools" role="group" aria-label="Fotos seleccionadas">
+      <button id="sall">Seleccionar todas</button>
+      <span id="scount" role="status"></span>
+      <button id="topol">Pasar a Polaroid</button>
+      <button id="toins">Pasar a Instax</button>
+      <button id="sdel">Quitar</button>
+    </div>
     <div class="list" id="list"></div>
   </section>
 </main>
@@ -109,7 +122,7 @@ const KEY='instantaneas.panel';
 const MAX=1600,Q=.86;
 let cfg={owner:'',repo:'',branch:'main',token:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-let fotos=[],orig='',adds=new Map(),dels=new Set(),fmt='polaroid',busy=false;
+let fotos=[],orig='',adds=new Map(),dels=new Set(),sel=new Set(),last=null,was=new Map(),fmt='polaroid',busy=false;
 
 ['owner','repo','branch','token'].forEach(k=>{$('#'+k).value=cfg[k]||(k==='branch'?'main':'')});
 const msg=(el,t,c='')=>{el.textContent=t;el.className='msg '+c};
@@ -145,7 +158,7 @@ async function loadList(){
     const f=await gh('/contents/fotos.json?ref='+encodeURIComponent(cfg.branch));
     const d=JSON.parse(unb64(f.content));fotos=Array.isArray(d.fotos)?d.fotos:[];
   }catch(e){if(e.status===404)fotos=[];else throw e}
-  orig=JSON.stringify(fotos);adds.clear();dels.clear();render();
+  orig=JSON.stringify(fotos);was=new Map(fotos.map(f=>[f.id,f.formato]));adds.clear();dels.clear();sel.clear();last=null;render();
 }
 $('#connect').onclick=connect;
 $('#forget').onclick=()=>{cfg.token='';try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}$('#token').value='';$('#token').placeholder='github_pat_…';msg($('#cmsg'),'La llave se borró de este dispositivo.');$('#add').hidden=$('#cur').hidden=$('#bar').hidden=true};
@@ -202,16 +215,50 @@ async function addFiles(list){
 /* Lista */
 const ICON={up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',del:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',undo:'<path d="M9 7L5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-2"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const NAME={polaroid:'Polaroid',instax:'Instax Square'};
+const refmt=()=>fotos.filter(f=>!adds.has(f.id)&&!dels.has(f.id)&&was.get(f.id)!==f.formato).length;
+function tools(){
+  const n=sel.size,all=n>0&&n===fotos.length;
+  $('#tools').hidden=!fotos.length;
+  $('#sall').textContent=all?'Deseleccionar todas':'Seleccionar todas';
+  $('#scount').textContent=n?n+(n>1?' seleccionadas':' seleccionada'):'Ninguna seleccionada';
+  const undo=n>0&&[...sel].every(id=>dels.has(id));
+  $('#sdel').textContent=undo?'No quitar':'Quitar';
+  $('#topol').disabled=$('#toins').disabled=$('#sdel').disabled=!n||busy;
+  document.querySelectorAll('#list .item').forEach((r,i)=>{const on=sel.has(fotos[i].id);r.classList.toggle('sel',on);r.querySelector('.pick input').checked=on});
+}
+function setFmt(k){
+  if(busy)return;
+  fotos.forEach(f=>{if(sel.has(f.id))f.formato=k});
+  sel.clear();last=null;render();
+}
+$('#sall').onclick=()=>{if(sel.size===fotos.length)sel.clear();else fotos.forEach(f=>sel.add(f.id));last=null;tools()};
+$('#topol').onclick=()=>setFmt('polaroid');
+$('#toins').onclick=()=>setFmt('instax');
+$('#sdel').onclick=()=>{
+  if(busy)return;
+  const undo=[...sel].every(id=>dels.has(id));
+  sel.forEach(id=>{if(undo)dels.delete(id);else if(adds.has(id)){adds.delete(id);fotos=fotos.filter(f=>f.id!==id)}else dels.add(id)});
+  sel.clear();last=null;render();
+};
 function render(){
   const L=$('#list');L.textContent='';
   if(!fotos.length){const p=document.createElement('p');p.textContent='Todavía no hay fotos en el sitio.';L.append(p)}
   fotos.forEach((f,i)=>{
     const row=document.createElement('div');row.className='item'+(dels.has(f.id)?' del':'');
     const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=adds.get(f.id)?.data||('../'+f.archivo);
+    const pick=document.createElement('label');pick.className='pick';
+    const chk=document.createElement('input');chk.type='checkbox';chk.setAttribute('aria-label','Seleccionar foto '+(i+1));
+    chk.onclick=e=>{
+      const on=chk.checked,j=e.shiftKey&&last!==null?fotos.findIndex(x=>x.id===last):i;
+      for(let q=Math.min(i,j<0?i:j);q<=Math.max(i,j);q++)on?sel.add(fotos[q].id):sel.delete(fotos[q].id);
+      last=f.id;tools();
+    };
+    pick.append(img,chk);
     const meta=document.createElement('div');meta.className='meta';
     const tag=document.createElement('div');tag.className='tag'+(adds.has(f.id)?' new':'');
-    const b=document.createElement('b');b.textContent=f.formato==='instax'?'Instax Square':'Polaroid';
-    tag.append(b,document.createTextNode(adds.has(f.id)?' · nueva':dels.has(f.id)?' · se va a quitar':''));
+    const b=document.createElement('b');b.textContent=NAME[f.formato]||'Polaroid';
+    tag.append(b,document.createTextNode(adds.has(f.id)?' · nueva':dels.has(f.id)?' · se va a quitar':was.get(f.id)!==f.formato?' · antes '+(NAME[was.get(f.id)]||'Polaroid'):''));
     const inp=document.createElement('input');inp.type='text';inp.maxLength=120;inp.placeholder='Texto de la foto (opcional)';inp.value=f.texto||'';inp.setAttribute('aria-label','Texto de la foto '+(i+1));
     inp.oninput=()=>{f.texto=inp.value;status()};
     meta.append(tag,inp);
@@ -219,17 +266,17 @@ function render(){
     const mk=(k,lab,fn,dis)=>{const x=document.createElement('button');x.innerHTML=svg(k);x.setAttribute('aria-label',lab);x.title=lab;x.disabled=!!dis;x.onclick=fn;acts.append(x)};
     mk('up','Subir',()=>{[fotos[i-1],fotos[i]]=[fotos[i],fotos[i-1]];render()},i===0);
     mk('down','Bajar',()=>{[fotos[i+1],fotos[i]]=[fotos[i],fotos[i+1]];render()},i===fotos.length-1);
-    if(adds.has(f.id))mk('del','Descartar',()=>{adds.delete(f.id);fotos.splice(i,1);render()});
+    if(adds.has(f.id))mk('del','Descartar',()=>{adds.delete(f.id);sel.delete(f.id);fotos.splice(i,1);render()});
     else if(dels.has(f.id))mk('undo','No quitar',()=>{dels.delete(f.id);render()});
     else mk('del','Quitar del sitio',()=>{dels.add(f.id);render()});
-    row.append(img,meta,acts);L.append(row);
+    row.append(pick,meta,acts);L.append(row);
   });
-  status();
+  tools();status();
 }
 function status(){
   const keep=fotos.filter(f=>!dels.has(f.id)),changed=adds.size||dels.size||JSON.stringify(keep)!==orig;
-  const parts=[];if(adds.size)parts.push(adds.size+(adds.size>1?' nuevas':' nueva'));if(dels.size)parts.push(dels.size+(dels.size>1?' para quitar':' para quitar'));
-  if(!adds.size&&!dels.size&&changed)parts.push('textos u orden modificados');
+  const parts=[];if(adds.size)parts.push(adds.size+(adds.size>1?' nuevas':' nueva'));if(dels.size)parts.push(dels.size+(dels.size>1?' para quitar':' para quitar'));const rf=refmt();if(rf)parts.push(rf+' con otro formato');
+  if(!parts.length&&changed)parts.push('textos u orden modificados');
   $('#pending').textContent=changed?'Cambios sin publicar: '+parts.join(', '):'Sin cambios';
   $('#publish').disabled=!changed||busy;
 }
@@ -237,7 +284,7 @@ addEventListener('beforeunload',e=>{if(!$('#publish').disabled){e.preventDefault
 
 /* Publicar: un solo commit con las fotos nuevas, las quitadas y fotos.json */
 $('#publish').onclick=async()=>{
-  if(busy)return;busy=true;status();
+  if(busy)return;busy=true;status();tools();
   const bt=$('#publish');bt.textContent='Publicando…';
   try{
     const ref=await gh('/git/ref/heads/'+encodeURIComponent(cfg.branch));
@@ -254,15 +301,15 @@ $('#publish').onclick=async()=>{
     tree.push({path:'fotos.json',mode:'100644',type:'blob',content:JSON.stringify({fotos:keep},null,2)+'\n'});
     bt.textContent='Guardando…';
     const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base.tree.sha,tree})});
-    const parts=[];if(adds.size)parts.push(`agrega ${adds.size}`);if(dels.size)parts.push(`quita ${dels.size}`);
+    const parts=[];if(adds.size)parts.push(`agrega ${adds.size}`);if(dels.size)parts.push(`quita ${dels.size}`);const rf=refmt();if(rf)parts.push(`cambia el formato de ${rf}`);
     const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Fotos: '+(parts.join(', ')||'actualiza textos y orden'),tree:t.sha,parents:[ref.object.sha]})});
     await gh('/git/refs/heads/'+encodeURIComponent(cfg.branch),{method:'PATCH',body:JSON.stringify({sha:c.sha})});
-    fotos=keep;orig=JSON.stringify(keep);
+    fotos=keep;orig=JSON.stringify(keep);was=new Map(keep.map(f=>[f.id,f.formato]));sel.clear();last=null;
     const shown=new Map(adds);adds.clear();dels.clear();render();
     document.querySelectorAll('.item img').forEach((im,i)=>{const d=shown.get(fotos[i]?.id);if(d)im.src=d.data});
     msg($('#amsg'),'Publicado. El sitio se actualiza en uno o dos minutos.','ok');
   }catch(e){msg($('#amsg'),why(e),'bad')}
-  finally{busy=false;bt.textContent='Publicar';status()}
+  finally{busy=false;bt.textContent='Publicar';status();tools()}
 };
 
 if(cfg.token&&cfg.owner&&cfg.repo){$('#token').placeholder='Llave guardada en este dispositivo';connect()}
