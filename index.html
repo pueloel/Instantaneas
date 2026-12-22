@@ -496,7 +496,7 @@ function layGal(){
   let x=0;G.base=[];G.w=[];
   G.figs.forEach((f,i)=>{const it=L[i],fm=FMT[it.fmt],s=tab==='todas'?fm.s:1,card=f.querySelector('.card');
     const ar=parseFloat(card.style.getPropertyValue('--ar'))||fm.ar,w=ch*s*ar;
-    f.style.width=(w/s).toFixed(1)+'px';card.style.setProperty('--gw',(w/s).toFixed(1)+'px');
+    f.style.width=w.toFixed(1)+'px';card.style.setProperty('--gw',(w/s).toFixed(1)+'px');
     f.style.top=(top2+(ch-ch*s)).toFixed(1)+'px';
     G.base.push(x);G.w.push(w);x+=w+G.gap});
   G.total=Math.max(x,1);placeGal();
