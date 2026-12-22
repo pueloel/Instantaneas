@@ -44,7 +44,12 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--ink);outline-
 .trow button.sm{height:34px;padding:0 12px;font-size:13px}
 #scount{font-size:13px;color:var(--mut);margin-right:auto}
 .selbar button{display:none}
-.selbar.has{background:#0f1a2e;border:1px solid rgba(77,141,255,.45);border-radius:12px;padding:6px 8px}
+.selbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border:1px solid transparent;border-radius:12px;padding:6px 8px;height:48px;box-sizing:border-box} /* alto fijo: elegir fotos no mueve la grilla */
+.selbar::-webkit-scrollbar{display:none}
+.selbar>*{flex:none}
+.selbar{gap:6px}
+.selbar button.sm{padding:0 10px}
+.selbar.has{background:#0f1a2e;border-color:rgba(77,141,255,.45)}
 .selbar.has #scount{color:var(--ink)}
 body.lassoing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 .selbar.has button{display:inline-block}
@@ -150,8 +155,8 @@ details ol{padding-left:20px}
         <button class="sm" id="toins">Pasar a Instax</button>
         <button class="sm" id="tofirst">Al principio</button>
         <button class="sm" id="tolast">Al final</button>
-        <button class="sm" id="shide">Ocultar del sitio</button>
-        <button class="sm" id="sshow">Mostrar en el sitio</button>
+        <button class="sm" id="shide" title="Ocultar del sitio">Ocultar</button>
+        <button class="sm" id="sshow" title="Mostrar en el sitio">Mostrar</button>
         <button class="sm" id="sdel">Quitar</button>
       </div>
     </div>
