@@ -239,6 +239,70 @@
       "texto": "Felix - Pablo - Cam",
       "ancho": 1368,
       "alto": 1600
+    },
+    {
+      "id": "20261222-hc0vgg",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-hc0vgg.jpg",
+      "texto": "Dillom y Santiago Motorizado",
+      "ancho": 1382,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-3cukcc",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-3cukcc.jpg",
+      "texto": "Cam",
+      "ancho": 1355,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-5qgb87",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-5qgb87.jpg",
+      "texto": "Dosi",
+      "ancho": 1358,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-l3u6b6",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-l3u6b6.jpg",
+      "texto": "",
+      "ancho": 1359,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-6brjmp",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-6brjmp.jpg",
+      "texto": "",
+      "ancho": 1377,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-r8sk0b",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-r8sk0b.jpg",
+      "texto": "Cam Pipi Ivan",
+      "ancho": 1359,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-2un8oh",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-2un8oh.jpg",
+      "texto": "el berno",
+      "ancho": 1382,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-lmbsyd",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-lmbsyd.jpg",
+      "texto": "el shulo",
+      "ancho": 1372,
+      "alto": 1600
     }
   ]
 }
