@@ -311,6 +311,102 @@
       "texto": "Cam",
       "ancho": 1320,
       "alto": 1600
+    },
+    {
+      "id": "20261222-86qo1k",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-86qo1k.jpg",
+      "texto": "Omar - Carla",
+      "ancho": 1312,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-5mxe2o",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-5mxe2o.jpg",
+      "texto": "Pipi - Cam",
+      "ancho": 1315,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-v7oak6",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-v7oak6.jpg",
+      "texto": "Myla",
+      "ancho": 1316,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-h8tg4k",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-h8tg4k.jpg",
+      "texto": "Pola",
+      "ancho": 1313,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-dlsni9",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-dlsni9.jpg",
+      "texto": "shulo",
+      "ancho": 1321,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-2qvles",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-2qvles.jpg",
+      "texto": "",
+      "ancho": 1341,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-zooxux",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-zooxux.jpg",
+      "texto": "mdq",
+      "ancho": 1320,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-j0bsce",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-j0bsce.jpg",
+      "texto": "Jose Javierf",
+      "ancho": 1321,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-h4k3cm",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-h4k3cm.jpg",
+      "texto": "VVanda",
+      "ancho": 1312,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-nxwb2e",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-nxwb2e.jpg",
+      "texto": "Cam",
+      "ancho": 1314,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-pkavrk",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-pkavrk.jpg",
+      "texto": "Dosi - Biancas",
+      "ancho": 1325,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-yp8x5i",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-yp8x5i.jpg",
+      "texto": "Zezé",
+      "ancho": 1319,
+      "alto": 1600
     }
   ]
 }
