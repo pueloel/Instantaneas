@@ -67,7 +67,7 @@ main.cinta .bk{display:none;position:absolute;inset:0;border-radius:1.5px;backgr
 main.tablero .card{--w:var(--bw,240px);cursor:grab;transition:box-shadow .25s,scale .25s var(--ease)}
 main.tablero .card.up{cursor:grabbing;scale:1.06;box-shadow:0 36px 60px -16px rgba(0,0,0,.95)}
 main.tablero.anim .card{transition:left .6s var(--ease),top .6s var(--ease),transform .6s var(--ease)}
-main.filas{padding-right:64px!important;touch-action:auto;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:30px 20px;align-content:start;align-items:end;justify-items:center;padding:calc(var(--hh) + 6px) 20px 150px;max-width:1240px;margin:0 auto;-webkit-overflow-scrolling:touch}
+main.filas{--lado:max(0px,calc((100% - 1240px)/2));scrollbar-width:none;touch-action:auto;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:30px 20px;align-content:start;align-items:end;justify-items:center;padding:calc(var(--hh) + 6px) calc(var(--lado) + 64px) 150px calc(var(--lado) + 20px);-webkit-overflow-scrolling:touch}
 main.galeria{cursor:grab}
 main.galeria figure{position:absolute;left:0;top:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;will-change:transform}
 main.galeria .card{position:relative;--w:var(--gw);cursor:pointer}
@@ -76,13 +76,21 @@ main.galeria figcaption{font-size:13px;line-height:1.4;color:var(--mut);text-ali
 #gbar::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.16)}
 #gbar i{position:absolute;top:50%;left:0;width:36px;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--ink)}
 #gbar[hidden]{display:none}
+/* Barra de las filas: la misma línea fina de la galería, en vertical y pegada al borde */
+main.filas::-webkit-scrollbar{display:none}
+#fbar{position:absolute;right:0;top:calc(var(--hh) + 6px);bottom:24px;width:9px;z-index:26;touch-action:none;opacity:.35;transition:opacity .5s}
+#fbar.on,#fbar:hover{opacity:1;transition-duration:.15s}
+#fbar::before{content:"";position:absolute;top:0;bottom:0;right:4px;width:1px;background:rgba(255,255,255,.12)}
+#fbar i{position:absolute;top:0;right:3px;width:3px;border-radius:2px;background:var(--ink)}
+#fbar[hidden]{display:none}
+@media (pointer:coarse){#fbar{pointer-events:none}}
 main.filas figure{margin:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
 main.filas figcaption{font-size:13px;line-height:1.4;color:var(--mut);text-align:center;min-height:1.4em;max-width:100%;overflow-wrap:anywhere}
 /* Foto y texto ocupan filas propias: un texto largo no mueve su foto */
 @supports (grid-template-rows:subgrid){main.filas figure{display:grid;grid-row:span 2;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);justify-items:center;align-self:stretch}main.filas figure .card{align-self:end}main.filas figcaption{align-self:start}}
 main.filas .card{position:relative;--w:100%;cursor:zoom-in;transition:transform .35s var(--ease),box-shadow .35s}
 main.filas .card:hover{transform:translateY(-5px);box-shadow:0 30px 50px -14px rgba(0,0,0,.95)}
-@media (max-width:640px){main.filas{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;padding-inline:14px}}
+@media (max-width:640px){main.filas{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;padding-inline:14px 64px}}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:24px}
 .empty b{display:block;color:var(--ink);font-weight:500;font-size:16px;margin-bottom:4px}
 #dock{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20}
@@ -106,6 +114,7 @@ main.cinta~#dock #ctx{padding:2px 6px;border-radius:999px;background:rgba(12,12,
 <main id="stage" class="cinta" aria-label="Fotos"></main>
 
 <div id="gbar" hidden aria-hidden="true"><i></i></div>
+<div id="fbar" hidden aria-hidden="true"><i></i></div>
 <div id="dock">
   <div id="ctx"></div>
 </div>
@@ -247,7 +256,7 @@ function build(){
   if(mode==='cinta'){off=tgt=Math.round(off);place()}
   if(mode==='tablero')layBoard();
   if(mode==='filas')main.scrollTop=0;
-  $('#gbar').hidden=mode!=='galeria';
+  $('#gbar').hidden=mode!=='galeria';layF();
   if(mode==='galeria')layGal();
   drawCtx();
 }
@@ -365,6 +374,7 @@ function drift(t){
     const ry=Math.max(-28,Math.min(28,drag.svx*22)),rx=Math.max(-28,Math.min(28,-drag.svy*22));
     c.style.transition='none';c.style.transform=`perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotate(${(a+ry*.15).toFixed(2)}deg)`;
   }
+  if(mode==='tablero'&&D.length)moveOff(dt);
   if(mode==='galeria'&&!drag&&!document.hidden&&!viewer.classList.contains('on')){
     let moved=false;
     if(Math.abs(G.v)>.002){G.pos+=G.v*dt*1000;G.v*=Math.pow(.05,dt);moved=true}
@@ -405,7 +415,7 @@ function layBoard(){
   let bw=Math.max(Math.min(W*.42,220),Math.min(320,Hu*.46,Math.sqrt(W*Hu*2.6*.83/L.length)));
   if(W<=700)bw=(bw+Math.min(W*.32,165))/2; // celular: punto intermedio
   main.style.setProperty('--bw',Math.round(bw)+'px');
-  zTop=0;
+  zTop=0;D=[];E=0;
   cards.forEach((c,i)=>{
     const cw=c.offsetWidth,ch=c.offsetHeight,p=posFor(L[i].id);
     c.style.left=8+p.x*Math.max(0,W-cw-16)+'px';
@@ -414,6 +424,66 @@ function layBoard(){
     c.style.zIndex=(p.z||0)+1;zTop=Math.max(zTop,(p.z||0)+1);
   });
   save();
+}
+/* Ruedita en el tablero: cada foto sale para su lado, con más fuerza cuanto más fuerte se gira.
+   El corrimiento va aparte de las posiciones guardadas, así el orden armado a mano no se pierde. */
+let D=[],kickT=0,E=0;
+function kick(dy){
+  const f=Math.max(-3,Math.min(3,dy/100)),now=performance.now(),nuevo=now-kickT>280;kickT=now;
+  const W=main.clientWidth,H=main.clientHeight,top=hh(),bot=dh();
+  main.classList.remove('anim');E=Math.min(1,E+Math.abs(f)*.25);
+  cards.forEach((c,i)=>{
+    if(drag&&drag.c===c)return;
+    const o=D[i]||(D[i]={x:0,y:0,a:0,vx:0,vy:0,va:0,dir:0,m:1,g:0});
+    if(nuevo||!o.on){
+      o.dir=Math.random()*Math.PI*2;o.m=.45+Math.random()*.9;o.g=(Math.random()-.5)*2;
+      const l=parseFloat(c.style.left),t=parseFloat(c.style.top);
+      o.x0=8-l;o.x1=W-c.offsetWidth-8-l;o.y0=top-t;o.y1=H-c.offsetHeight-bot-t;
+    }
+    c.style.transition='';o.on=true;o.s=Math.sign(f)||1;
+    o.vx+=Math.cos(o.dir)*200*o.m*f;o.vy+=Math.sin(o.dir)*180*o.m*f;o.va+=o.g*14*f;
+    const v=Math.hypot(o.vx,o.vy);if(v>1500){o.vx*=1500/v;o.vy*=1500/v}
+    o.va=Math.max(-28,Math.min(28,o.va));
+  });
+}
+function putOff(c,i,o){
+  const q=v=>reduce?0:Math.max(-14,Math.min(14,v)),a=posFor(L[i].id).a+o.a;
+  c.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) perspective(700px) rotateX(${q(-o.vy*.016).toFixed(2)}deg) rotateY(${q(o.vx*.016).toFixed(2)}deg) rotate(${a.toFixed(2)}deg)`;
+}
+function moveOff(dt){
+  const k=Math.pow(.05,dt);
+  /* Mientras dura el envión se apartan entre sí, para no terminar apiladas */
+  if(E>.02){
+    const P=cards.map((c,i)=>D[i]&&D[i].on?[parseFloat(c.style.left)+D[i].x+c.offsetWidth/2,parseFloat(c.style.top)+D[i].y+c.offsetHeight/2,D[i]]:null).filter(Boolean);
+    const R=Math.sqrt(main.clientWidth*Math.max(200,main.clientHeight-hh()-dh())/Math.max(1,cards.length));
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+      const dx=P[i][0]-P[j][0],dy=P[i][1]-P[j][1],d=Math.hypot(dx,dy);if(d>=R)continue;
+      const w=1800*(1-d/R)*E*dt,ux=d>1?dx/d:Math.cos(i),uy=d>1?dy/d:Math.sin(i);
+      P[i][2].vx+=ux*w;P[i][2].vy+=uy*w;P[j][2].vx-=ux*w;P[j][2].vy-=uy*w;
+    }
+    E*=Math.pow(.22,dt);
+  }else E=0;
+  cards.forEach((c,i)=>{
+    const o=D[i];if(!o||!o.on)return;
+    o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.va*dt;o.vx*=k;o.vy*=k;o.va*=k;
+    if(o.x<o.x0){o.x=o.x0;o.vx=Math.abs(o.vx)*.6}else if(o.x>o.x1){o.x=o.x1;o.vx=-Math.abs(o.vx)*.6}
+    if(o.y<o.y0){o.y=o.y0;o.vy=Math.abs(o.vy)*.6}else if(o.y>o.y1){o.y=o.y1;o.vy=-Math.abs(o.vy)*.6}
+    /* al tocar un borde cambia de rumbo: si la rueda sigue girando, no la empuja contra la pared */
+    const cx=Math.cos(o.dir)*o.s,cy=Math.sin(o.dir)*o.s;
+    if((o.x<=o.x0&&cx<0)||(o.x>=o.x1&&cx>0))o.dir=Math.PI-o.dir;
+    if((o.y<=o.y0&&cy<0)||(o.y>=o.y1&&cy>0))o.dir=-o.dir;
+    if(Math.abs(o.a)>5)o.va-=Math.sign(o.a)*(Math.abs(o.a)-5)*40*dt; // apenas se tuercen respecto de como estaban
+    if(!E&&Math.hypot(o.vx,o.vy)<3&&Math.abs(o.va)<1&&Math.abs(o.a)<=5.5){o.vx=o.vy=o.va=0;o.on=false}
+    putOff(c,i,o);
+  });
+}
+/* Al agarrar una foto corrida, ese lugar pasa a ser el suyo */
+function takeOff(c){
+  const i=+c.dataset.i,o=D[i];if(!o)return;D[i]=null;
+  const p=posFor(L[i].id),W=main.clientWidth,H=main.clientHeight,top=hh(),bot=dh();
+  const l=parseFloat(c.style.left)+o.x,t=parseFloat(c.style.top)+o.y;
+  p.x=Math.max(0,Math.min(1,(l-8)/Math.max(1,W-c.offsetWidth-16)));p.y=Math.max(0,Math.min(1,(t-top)/Math.max(1,H-c.offsetHeight-top-bot)));p.a+=o.a;
+  c.style.left=l+'px';c.style.top=t+'px';c.style.transform=`rotate(${p.a}deg)`;
 }
 function animBoard(fn){main.classList.add('anim');fn();layBoard();setTimeout(()=>main.classList.remove('anim'),650)}
 
@@ -439,6 +509,20 @@ function placeGal(){
   th.style.left=(fr*(b.clientWidth-th.offsetWidth)).toFixed(1)+'px';
 }
 function centerGal(i){const W=main.clientWidth;G.pos=W/2-(G.base[i]+G.w[i]/2);placeGal()}
+/* Barra de las filas */
+let fT=0;
+function layF(){
+  const b=$('#fbar'),sh=main.scrollHeight,ch=main.clientHeight;b.hidden=mode!=='filas'||sh<=ch+2;if(b.hidden)return;
+  const th=b.firstElementChild,bh=b.clientHeight,h=Math.max(36,bh*ch/sh);
+  th.style.height=h.toFixed(1)+'px';th.style.transform=`translateY(${((bh-h)*main.scrollTop/(sh-ch)).toFixed(1)}px)`;
+}
+main.addEventListener('scroll',()=>{if(mode!=='filas')return;layF();const b=$('#fbar');b.classList.add('on');clearTimeout(fT);fT=setTimeout(()=>b.classList.remove('on'),900)},{passive:true});
+{const b=$('#fbar'),th=b.firstElementChild;let g0=null;
+  b.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();b.setPointerCapture(e.pointerId);const r=th.getBoundingClientRect();
+    g0=e.clientY>=r.top&&e.clientY<=r.bottom?e.clientY-r.top:r.height/2;mv(e)});
+  const mv=e=>{if(g0===null)return;const r=b.getBoundingClientRect(),h=th.offsetHeight;main.scrollTop=(e.clientY-r.top-g0)/Math.max(1,r.height-h)*(main.scrollHeight-main.clientHeight)};
+  b.addEventListener('pointermove',mv);b.addEventListener('pointerup',()=>{g0=null});b.addEventListener('pointercancel',()=>{g0=null});
+}
 {const gb=$('#gbar');let gd=false;
   const set=e=>{const r=gb.getBoundingClientRect(),fr=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));G.pos=fr*G.total;G.v=0;pauseDrift();placeGal()};
   gb.addEventListener('pointerdown',e=>{gd=true;gb.setPointerCapture(e.pointerId);set(e)});
@@ -460,6 +544,7 @@ main.addEventListener('pointerdown',e=>{
   if(mode==='galeria'){drag.o=G.pos;G.v=0;try{main.setPointerCapture(e.pointerId)}catch(_){}return}
   if(mode==='tablero'){
     if(!c){drag=null;return}
+    takeOff(c);
     const p=posFor(L[+c.dataset.i].id);p.z=++zTop;c.style.zIndex=p.z;c.classList.add('up');
     drag.l=parseFloat(c.style.left);drag.t=parseFloat(c.style.top);
   }else{cancelAnimationFrame(raf);raf=0;tgt=off;drag.o=off}
@@ -537,6 +622,7 @@ main.addEventListener('click',e=>{
 });
 main.addEventListener('wheel',e=>{
   if(mode==='galeria'){e.preventDefault();G.pos-=e.deltaX||e.deltaY;G.v=0;pauseDrift();placeGal();return}
+  if(mode==='tablero'){if(e.ctrlKey)return;e.preventDefault();kick((e.deltaY||e.deltaX)*(e.deltaMode===1?33:e.deltaMode===2?400:1));return}
   if(mode!=='cinta')return;
   e.preventDefault();
   wheelAcc+=e.deltaY+e.deltaX;
@@ -580,7 +666,7 @@ function clampZ(){
   z.x=Math.max(-lx,Math.min(lx,z.x));z.y=Math.max(-ly,Math.min(ly,z.y));
 }
 
-function angleOf(i){return mode==='tablero'?posFor(L[i].id).a:0}
+function angleOf(i){return mode==='tablero'?posFor(L[i].id).a+(D[i]?.a||0):0}
 function fromTransform(el,i){
   if(!el||reduce)return 'scale(.94)';
   vcard.style.transition='none';vcard.style.transform='none';
@@ -754,7 +840,7 @@ addEventListener('keydown',e=>{
 });
 const ro=new ResizeObserver(()=>{
   document.documentElement.style.setProperty('--hh',hh()+'px');
-  if(mode==='cinta')place();if(mode==='tablero'&&!drag)layBoard();if(mode==='galeria')layGal();
+  if(mode==='cinta')place();if(mode==='tablero'&&!drag)layBoard();if(mode==='galeria')layGal();layF();
 });
 ro.observe(main);ro.observe(hdr);ro.observe(dock);
 
