@@ -97,19 +97,19 @@
       "alto": 1600
     },
     {
-      "id": "20261222-u7qc3c",
-      "formato": "instax",
-      "archivo": "fotos/polaroid/20261222-u7qc3c.jpg",
-      "texto": "Pipi - Cam",
-      "ancho": 1357,
-      "alto": 1600
-    },
-    {
       "id": "20261222-ivwafr",
       "formato": "instax",
       "archivo": "fotos/polaroid/20261222-ivwafr.jpg",
       "texto": "Berno",
       "ancho": 1359,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-rf1wvs",
+      "formato": "instax",
+      "archivo": "fotos/polaroid/20261222-rf1wvs.jpg",
+      "texto": "",
+      "ancho": 1386,
       "alto": 1600
     },
     {
@@ -150,14 +150,6 @@
       "archivo": "fotos/polaroid/20261222-zq9fb9.jpg",
       "texto": "Zezé",
       "ancho": 1356,
-      "alto": 1600
-    },
-    {
-      "id": "20261222-rf1wvs",
-      "formato": "instax",
-      "archivo": "fotos/polaroid/20261222-rf1wvs.jpg",
-      "texto": "",
-      "ancho": 1386,
       "alto": 1600
     },
     {
@@ -238,6 +230,14 @@
       "archivo": "fotos/polaroid/20261222-5h2ct5.jpg",
       "texto": "Felix - Pablo - Cam",
       "ancho": 1368,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-u7qc3c",
+      "formato": "instax",
+      "archivo": "fotos/polaroid/20261222-u7qc3c.jpg",
+      "texto": "Pipi - Cam",
+      "ancho": 1357,
       "alto": 1600
     },
     {
