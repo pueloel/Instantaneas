@@ -217,9 +217,9 @@ async function loadData(){
     const d=await r.json(),list=Array.isArray(d.fotos)?d.fotos:[];
     for(const k of Object.keys(CAPS))delete CAPS[k];
     const tot={polaroid:0,instax:0},seen={polaroid:0,instax:0};
-    list.forEach(f=>{if(FMT[f.formato])tot[f.formato]++});
+    list.forEach(f=>{if(FMT[f.formato]&&!f.oculta)tot[f.formato]++});
     list.forEach(f=>{
-      if(!FMT[f.formato]||typeof f.archivo!=='string')return;
+      if(!FMT[f.formato]||typeof f.archivo!=='string'||f.oculta)return; /* las ocultas no se muestran */
       const k=f.formato,ar=f.ancho>0&&f.alto>0?f.ancho/f.alto:FMT[k].ar;
       ITEMS.push({id:String(f.id),fmt:k,file:f.archivo,ar,ord:(seen[k]++ +.5)/tot[k]});
       if(f.texto)CAPS[String(f.id)]=String(f.texto);

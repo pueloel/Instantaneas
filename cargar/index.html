@@ -65,6 +65,8 @@ body.lassoing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 .tile .ed{position:absolute;right:4px;bottom:4px;z-index:3;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;opacity:0;transition:opacity .15s}
 .tile:hover .ed,.tile:focus-within .ed{opacity:1}
 @media(pointer:coarse){.tile .ed{opacity:1}}
+.tile.off img{opacity:.45;filter:grayscale(.8)}
+.tile .bd.off{background:#3a3a3a;color:#ddd}
 .tile.del{opacity:.35}
 .tile.del .bd{background:var(--bad);color:#000}
 .tile.drop-l{box-shadow:-4px 0 0 #4d8dff}
@@ -135,6 +137,7 @@ details ol{padding-left:20px}
           <button data-v="instax" aria-pressed="false">Instax<small></small></button>
           <button data-v="nuevas" aria-pressed="false">Nuevas<small></small></button>
           <button data-v="sintexto" aria-pressed="false">Sin texto<small></small></button>
+          <button data-v="ocultas" aria-pressed="false">Ocultas<small></small></button>
         </div>
         <input type="search" id="q" placeholder="Buscar por texto" aria-label="Buscar por texto">
       </div>
@@ -147,6 +150,8 @@ details ol{padding-left:20px}
         <button class="sm" id="toins">Pasar a Instax</button>
         <button class="sm" id="tofirst">Al principio</button>
         <button class="sm" id="tolast">Al final</button>
+        <button class="sm" id="shide">Ocultar del sitio</button>
+        <button class="sm" id="sshow">Mostrar en el sitio</button>
         <button class="sm" id="sdel">Quitar</button>
       </div>
     </div>
@@ -163,6 +168,7 @@ details ol{padding-left:20px}
       <div class="trow"><span class="pos" id="edpos"></span><button class="sm x" id="edclose" aria-label="Cerrar">Listo</button></div>
       <div><label for="edtxt">Texto</label><input type="text" id="edtxt" maxlength="120" placeholder="Texto de la foto (opcional)"></div>
       <div><label>Formato</label><div class="seg" role="group" aria-label="Formato" id="edfmt"><button data-f="polaroid">Polaroid</button><button data-f="instax">Instax Square</button></div></div>
+      <div><label>En el sitio</label><div class="seg" role="group" aria-label="Visibilidad" id="edvis"><button data-v="1">Visible</button><button data-v="0">Oculta</button></div></div>
       <div><label>Lugar en el sitio</label><div class="row2"><button id="edup">Antes</button><button id="eddn">Después</button><button id="edfirst">Al principio</button><button id="edlast">Al final</button></div></div>
       <div class="row2"><button id="edprev">← Anterior</button><button id="ednext">Siguiente →</button><button id="eddel">Quitar</button></div>
       <p class="hint">Enter guarda el texto y pasa a la siguiente foto.</p>
@@ -182,6 +188,7 @@ const KEY='instantaneas.panel';
 const MAX=1600,Q=.86;
 let cfg={owner:'',repo:'',branch:'main',token:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+let wasO=new Map();
 let fotos=[],orig='',adds=new Map(),dels=new Set(),sel=new Set(),last=null,was=new Map(),fmt='polaroid',busy=false;
 
 ['owner','repo','branch','token'].forEach(k=>{$('#'+k).value=cfg[k]||(k==='branch'?'main':'')});
@@ -218,7 +225,7 @@ async function loadList(){
     const f=await gh('/contents/fotos.json?ref='+encodeURIComponent(cfg.branch));
     const d=JSON.parse(unb64(f.content));fotos=Array.isArray(d.fotos)?d.fotos:[];
   }catch(e){if(e.status===404)fotos=[];else throw e}
-  orig=JSON.stringify(fotos);was=new Map(fotos.map(f=>[f.id,f.formato]));adds.clear();dels.clear();sel.clear();last=null;render();
+  orig=JSON.stringify(fotos);was=new Map(fotos.map(f=>[f.id,f.formato]));wasO=new Map(fotos.map(f=>[f.id,!!f.oculta]));adds.clear();dels.clear();sel.clear();last=null;render();
 }
 $('#connect').onclick=connect;
 $('#forget').onclick=()=>{cfg.token='';try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}$('#token').value='';$('#token').placeholder='github_pat_…';msg($('#cmsg'),'La llave se borró de este dispositivo.');$('#add').hidden=$('#cur').hidden=$('#bar').hidden=true};
@@ -275,10 +282,12 @@ async function addFiles(list){
 /* Grilla de fotos: filtros, búsqueda, selección, reordenar y editor */
 const NAME={polaroid:'Polaroid',instax:'Instax Square'};
 const refmt=()=>fotos.filter(f=>!adds.has(f.id)&&!dels.has(f.id)&&was.get(f.id)!==f.formato).length;
+const revis=v=>fotos.filter(f=>!adds.has(f.id)&&!dels.has(f.id)&&!!wasO.get(f.id)!==!!f.oculta&&!!f.oculta===v).length;
+function setVis(list,show){list.forEach(f=>{if(show)delete f.oculta;else f.oculta=true})}
 const PAGE=120;
 let view='todas',query='',shown=PAGE,edIdx=-1;
 const fine=matchMedia('(pointer:fine)').matches;
-$('#hint').textContent=fine?'Clic: elige una · Ctrl + clic: suma o saca · Mayúsculas + clic: un rango · arrastrá desde cualquier lugar libre de la página para marcar varias (con Ctrl se suman) · arrastrá una foto para moverla · doble clic o lápiz para editar · Ctrl + A: todas · Esc: ninguna':'Tocá para seleccionar · tocá el lápiz para editar el texto, el formato o el lugar';
+$('#hint').textContent=fine?'Clic: elige una · Ctrl + clic: suma o saca · Mayúsculas + clic: un rango · arrastrá desde cualquier lugar libre de la página para marcar varias (con Ctrl se suman) · arrastrá una foto para moverla · doble clic o lápiz para editar · Ctrl + A: todas · Esc: ninguna · las fotos ocultas quedan guardadas pero no se ven en el sitio':'Tocá para seleccionar · tocá el lápiz para editar el texto, el formato o el lugar';
 const srcOf=f=>adds.get(f.id)?.data||('../'+f.archivo);
 const norm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function match(f){
@@ -286,12 +295,13 @@ function match(f){
   if(view==='instax'&&f.formato!=='instax')return false;
   if(view==='nuevas'&&!adds.has(f.id))return false;
   if(view==='sintexto'&&(f.texto||'').trim())return false;
+  if(view==='ocultas'&&!f.oculta)return false;
   return !query||norm(f.texto).includes(query);
 }
 const visible=()=>fotos.filter(match);
 function counts(){
-  const c={todas:fotos.length,polaroid:0,instax:0,nuevas:adds.size,sintexto:0};
-  fotos.forEach(f=>{c[f.formato==='instax'?'instax':'polaroid']++;if(!(f.texto||'').trim())c.sintexto++});
+  const c={todas:fotos.length,polaroid:0,instax:0,nuevas:adds.size,sintexto:0,ocultas:0};
+  fotos.forEach(f=>{c[f.formato==='instax'?'instax':'polaroid']++;if(!(f.texto||'').trim())c.sintexto++;if(f.oculta)c.ocultas++});
   document.querySelectorAll('#filt button').forEach(b=>{b.querySelector('small').textContent=c[b.dataset.v];b.setAttribute('aria-pressed',b.dataset.v===view)});
 }
 document.querySelectorAll('#filt button').forEach(b=>b.onclick=()=>{view=b.dataset.v;shown=PAGE;render()});
@@ -308,6 +318,7 @@ function tools(){
   const fm=new Set(fotos.filter(f=>sel.has(f.id)).map(f=>f.formato));
   $('#topol').style.display=n&&!(fm.size===1&&fm.has('polaroid'))?'':'none';
   $('#toins').style.display=n&&!(fm.size===1&&fm.has('instax'))?'':'none';
+  const ss=fotos.filter(f=>sel.has(f.id));$('#shide').style.display=ss.some(f=>!f.oculta)?'':'none';$('#sshow').style.display=ss.some(f=>f.oculta)?'':'none';
   const undo=n>0&&[...sel].every(id=>dels.has(id));
   $('#sdel').textContent=undo?'No quitar':'Quitar';
   document.querySelectorAll('#selbar button:not(.always)').forEach(b=>b.disabled=busy);
@@ -328,19 +339,22 @@ $('#sall').onclick=()=>{const vis=visible();if(vis.length&&vis.every(f=>sel.has(
 $('#snone').onclick=()=>{sel.clear();last=null;tools()};
 $('#sedit').onclick=()=>{const id=[...sel][0];openEd(fotos.findIndex(f=>f.id===id))};
 $('#topol').onclick=()=>setFmt('polaroid');
+$('#shide').onclick=()=>{setVis(fotos.filter(f=>sel.has(f.id)),false);render()};
+$('#sshow').onclick=()=>{setVis(fotos.filter(f=>sel.has(f.id)),true);render()};
 $('#toins').onclick=()=>setFmt('instax');
 $('#tofirst').onclick=()=>{moveIds(ids().filter(id=>sel.has(id)),0);render()};
 $('#tolast').onclick=()=>{moveIds(ids().filter(id=>sel.has(id)),fotos.length);render()};
 $('#sdel').onclick=()=>{if(busy)return;quitar([...sel]);sel.clear();last=null;render()};
 
 function tile(f){
-  const t=document.createElement('div');t.className='tile'+(dels.has(f.id)?' del':'');t.dataset.id=f.id;t.tabIndex=0;
+  const t=document.createElement('div');t.className='tile'+(dels.has(f.id)?' del':'')+(f.oculta?' off':'');t.dataset.id=f.id;t.tabIndex=0;
   t.setAttribute('role','button');t.setAttribute('aria-label',(f.texto||'Foto sin texto')+', '+(NAME[f.formato]||'Polaroid'));
   if(fine)t.draggable=true;
   const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.src=srcOf(f);
   const ck=document.createElement('span');ck.className='ck';
   const bd=document.createElement('span');bd.className='bd'+(adds.has(f.id)?' new':'');
-  bd.textContent=dels.has(f.id)?'se quita':adds.has(f.id)?'nueva':(f.formato==='instax'?'Instax':'Polaroid');
+  if(f.oculta&&!dels.has(f.id))bd.classList.add('off');
+  bd.textContent=dels.has(f.id)?'se quita':f.oculta?'oculta':adds.has(f.id)?'nueva':(f.formato==='instax'?'Instax':'Polaroid');
   t.append(img,ck,bd);
   if((f.texto||'').trim()){const tx=document.createElement('span');tx.className='tx';tx.textContent=f.texto;t.append(tx)}
   const ed=document.createElement('button');ed.className='ed';ed.setAttribute('aria-label','Editar');ed.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
@@ -449,6 +463,7 @@ function fillEd(){
   $('#edimg').src=srcOf(f);$('#edpos').textContent=`Foto ${edIdx+1} de ${fotos.length}`+(adds.has(f.id)?' · nueva':'')+(dels.has(f.id)?' · se va a quitar':'');
   $('#edtxt').value=f.texto||'';
   document.querySelectorAll('#edfmt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f.formato));
+  document.querySelectorAll('#edvis button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='0')===!!f.oculta));
   $('#eddel').textContent=dels.has(f.id)?'No quitar':adds.has(f.id)?'Descartar':'Quitar';
   $('#edprev').disabled=edIdx===0;$('#ednext').disabled=edIdx===fotos.length-1;
   $('#edup').disabled=$('#edfirst').disabled=edIdx===0;$('#eddn').disabled=$('#edlast').disabled=edIdx===fotos.length-1;
@@ -464,12 +479,13 @@ $('#edprev').onclick=()=>go(-1);$('#ednext').onclick=()=>go(1);
 $('#edup').onclick=()=>moveTo(edIdx-1);$('#eddn').onclick=()=>moveTo(edIdx+2);
 $('#edfirst').onclick=()=>moveTo(0);$('#edlast').onclick=()=>moveTo(fotos.length);
 document.querySelectorAll('#edfmt button').forEach(b=>b.onclick=()=>{fotos[edIdx].formato=b.dataset.f;fillEd();status()});
+document.querySelectorAll('#edvis button').forEach(b=>b.onclick=()=>{setVis([fotos[edIdx]],b.dataset.v==='1');fillEd();status()});
 $('#eddel').onclick=()=>{const id=fotos[edIdx].id,wasNew=adds.has(id);quitar([id]);if(wasNew){edIdx=Math.min(edIdx,fotos.length-1);if(edIdx<0)return closeEd()}fillEd();status()};
 $('#ed').addEventListener('click',e=>{if(e.target.id==='ed')closeEd()});
 addEventListener('keydown',e=>{if(!$('#ed').classList.contains('on'))return;if(e.key==='Escape')closeEd();if(e.target.id!=='edtxt'&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))go(e.key==='ArrowRight'?1:-1)});
 function status(){
   const keep=fotos.filter(f=>!dels.has(f.id)),changed=adds.size||dels.size||JSON.stringify(keep)!==orig;
-  const parts=[];if(adds.size)parts.push(adds.size+(adds.size>1?' nuevas':' nueva'));if(dels.size)parts.push(dels.size+(dels.size>1?' para quitar':' para quitar'));const rf=refmt();if(rf)parts.push(rf+' con otro formato');
+  const parts=[];if(adds.size)parts.push(adds.size+(adds.size>1?' nuevas':' nueva'));if(dels.size)parts.push(dels.size+(dels.size>1?' para quitar':' para quitar'));const rf=refmt();if(rf)parts.push(rf+' con otro formato');const ho=revis(true),sh=revis(false);if(ho)parts.push(ho+' para ocultar');if(sh)parts.push(sh+' para mostrar');
   if(!parts.length&&changed)parts.push('textos u orden modificados');
   $('#pending').textContent=changed?'Cambios sin publicar: '+parts.join(', '):'Sin cambios';
   $('#publish').disabled=!changed||busy;
@@ -491,14 +507,14 @@ $('#publish').onclick=async()=>{
       tree.push({path:a.path,mode:'100644',type:'blob',sha:blob.sha});
     }
     for(const id of dels){const f=fotos.find(x=>x.id===id);if(f&&!adds.has(id))tree.push({path:f.archivo,mode:'100644',type:'blob',sha:null})}
-    const keep=fotos.filter(f=>!dels.has(f.id)).map(f=>({id:f.id,formato:f.formato,archivo:f.archivo,texto:(f.texto||'').trim(),ancho:f.ancho,alto:f.alto}));
+    const keep=fotos.filter(f=>!dels.has(f.id)).map(f=>({id:f.id,formato:f.formato,archivo:f.archivo,texto:(f.texto||'').trim(),ancho:f.ancho,alto:f.alto,...(f.oculta?{oculta:true}:{})}));
     tree.push({path:'fotos.json',mode:'100644',type:'blob',content:JSON.stringify({fotos:keep},null,2)+'\n'});
     bt.textContent='Guardando…';
     const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base.tree.sha,tree})});
-    const parts=[];if(adds.size)parts.push(`agrega ${adds.size}`);if(dels.size)parts.push(`quita ${dels.size}`);const rf=refmt();if(rf)parts.push(`cambia el formato de ${rf}`);
+    const parts=[];if(adds.size)parts.push(`agrega ${adds.size}`);if(dels.size)parts.push(`quita ${dels.size}`);const rf=refmt();if(rf)parts.push(`cambia el formato de ${rf}`);const ho=revis(true),sh=revis(false);if(ho)parts.push(`oculta ${ho}`);if(sh)parts.push(`vuelve a mostrar ${sh}`);
     const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Fotos: '+(parts.join(', ')||'actualiza textos y orden'),tree:t.sha,parents:[ref.object.sha]})});
     await gh('/git/refs/heads/'+encodeURIComponent(cfg.branch),{method:'PATCH',body:JSON.stringify({sha:c.sha})});
-    fotos=keep;orig=JSON.stringify(keep);was=new Map(keep.map(f=>[f.id,f.formato]));sel.clear();last=null;
+    fotos=keep;orig=JSON.stringify(keep);was=new Map(keep.map(f=>[f.id,f.formato]));wasO=new Map(keep.map(f=>[f.id,!!f.oculta]));sel.clear();last=null;
     const shown=new Map(adds);sel.clear();adds.clear();dels.clear();render();
     document.querySelectorAll('#tiles .tile').forEach(t=>{const d=shown.get(t.dataset.id);if(d)t.querySelector('img').src=d.data});
     msg($('#amsg'),'Publicado. El sitio se actualiza en uno o dos minutos.','ok');
