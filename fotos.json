@@ -76,7 +76,7 @@
       "id": "20261221-yxc313",
       "formato": "instax",
       "archivo": "fotos/instax/20261221-yxc313.jpg",
-      "texto": "",
+      "texto": "Chulo Martu",
       "ancho": 1361,
       "alto": 1600
     },
@@ -92,8 +92,152 @@
       "id": "20261221-g4anin",
       "formato": "instax",
       "archivo": "fotos/instax/20261221-g4anin.jpg",
+      "texto": "Gime - Cam - Pipi",
+      "ancho": 1362,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-u7qc3c",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-u7qc3c.jpg",
+      "texto": "Pipi - Cam",
+      "ancho": 1357,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-ivwafr",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-ivwafr.jpg",
+      "texto": "Berno",
+      "ancho": 1359,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-239vx0",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-239vx0.jpg",
+      "texto": "",
+      "ancho": 1357,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-kjo4ez",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-kjo4ez.jpg",
+      "texto": "Omar",
+      "ancho": 1358,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-6ws8qz",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-6ws8qz.jpg",
+      "texto": "",
+      "ancho": 1381,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-pvnyxw",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-pvnyxw.jpg",
+      "texto": "el ratter",
+      "ancho": 1359,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-zq9fb9",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-zq9fb9.jpg",
+      "texto": "Zezé",
+      "ancho": 1356,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-rf1wvs",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-rf1wvs.jpg",
+      "texto": "",
+      "ancho": 1386,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-kkaa49",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-kkaa49.jpg",
+      "texto": "Sofi - Milo",
+      "ancho": 1368,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-73012a",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-73012a.jpg",
       "texto": "",
       "ancho": 1362,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-x6eiqu",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-x6eiqu.jpg",
+      "texto": "fd",
+      "ancho": 1377,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-2zjp5e",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-2zjp5e.jpg",
+      "texto": "fulbito",
+      "ancho": 1362,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-x693g5",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-x693g5.jpg",
+      "texto": "",
+      "ancho": 1363,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-kzd0fz",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-kzd0fz.jpg",
+      "texto": "",
+      "ancho": 1371,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-t0bbc0",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-t0bbc0.jpg",
+      "texto": "Bianca - Blackface gardel",
+      "ancho": 1366,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-s1m972",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-s1m972.jpg",
+      "texto": "Ocio",
+      "ancho": 1358,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-vz4swi",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-vz4swi.jpg",
+      "texto": "Sofi",
+      "ancho": 1364,
+      "alto": 1600
+    },
+    {
+      "id": "20261222-5h2ct5",
+      "formato": "polaroid",
+      "archivo": "fotos/polaroid/20261222-5h2ct5.jpg",
+      "texto": "Felix - Pablo - Cam",
+      "ancho": 1368,
       "alto": 1600
     }
   ]
