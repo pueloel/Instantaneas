@@ -42,8 +42,8 @@ h1{margin:0;font-size:18px;font-weight:500;letter-spacing:-.02em}
 <header id="hdr">
   <div class="brand"><h1 class="sr">Instantáneas</h1><span>Fotos de muestra</span></div>
   <nav id="tabs" aria-label="Formato">
-    <button data-t="polaroid" aria-pressed="true">Polaroid<small id="n-polaroid"></small></button>
-    <button data-t="instax" aria-pressed="false">Instax<span class="lg"> Square</span><small id="n-instax"></small></button>
+    <button data-t="instax" aria-pressed="true">Instax<span class="lg"> Square</span><small id="n-instax"></small></button>
+    <button data-t="polaroid" aria-pressed="false">Polaroid<small id="n-polaroid"></small></button>
     <button data-t="todas" aria-pressed="false">Todas<small id="n-todas"></small></button>
   </nav>
   <div id="modes" role="group" aria-label="Vista">
@@ -55,7 +55,8 @@ h1{margin:0;font-size:18px;font-weight:500;letter-spacing:-.02em}
 </header>
 
 <style>
-main{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+/* isolation: el orden de las fotos queda dentro del escenario y nunca tapa al visor ni a los botones */
+main{isolation:isolate;position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .card{position:absolute;width:calc(var(--w) * var(--s,1));aspect-ratio:var(--ar);border-radius:1.5px;box-shadow:0 18px 40px -12px rgba(0,0,0,.85);-webkit-tap-highlight-color:transparent}
 .card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;border-radius:1.5px}
 .card.ghost{visibility:hidden!important}
@@ -220,7 +221,7 @@ async function loadData(){
 const srcCache={};
 const srcOf=it=>srcCache[it.id]||(srcCache[it.id]=it.file?it.file:sample(it));
 
-let tab='polaroid',mode='cinta',L=[],cards=[],off=0,tgt=0,raf=0,drag=null,zTop=10,vi=0,wheelAcc=0,ghostEl=null,closing=0;
+let tab='instax',mode='cinta',L=[],cards=[],off=0,tgt=0,raf=0,drag=null,zTop=10,vi=0,wheelAcc=0,ghostEl=null,closing=0;
 const hh=()=>hdr.offsetHeight,dh=()=>dock.offsetHeight+28;
 const clamp=v=>Math.max(0,Math.min(L.length-1,v));
 function listFor(t){
