@@ -438,7 +438,8 @@ function kick(dy){
     if(nuevo||!o.on){
       o.dir=Math.random()*Math.PI*2;o.m=.45+Math.random()*.9;o.g=(Math.random()-.5)*2;
       const l=parseFloat(c.style.left),t=parseFloat(c.style.top);
-      o.x0=8-l;o.x1=W-c.offsetWidth-8-l;o.y0=top-t;o.y1=H-c.offsetHeight-bot-t;
+      const ow=c.offsetWidth,oh=c.offsetHeight,F=.38; /* cuánto puede salirse de la ventana */
+      o.x0=-ow*F-l;o.x1=W-ow*(1-F)-l;o.y0=-oh*F-t;o.y1=H-oh*(1-F)-t;
     }
     c.style.transition='';o.on=true;o.s=Math.sign(f)||1;
     o.vx+=Math.cos(o.dir)*200*o.m*f;o.vy+=Math.sin(o.dir)*180*o.m*f;o.va+=o.g*14*f;
