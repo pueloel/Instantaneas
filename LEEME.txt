@@ -25,8 +25,7 @@ Contenido de esta carpeta
    - Entrá a tudominio.com/cargar (o usuario.github.io/instantaneas/cargar).
    - Completá usuario, repositorio y rama, pegá la llave y tocá "Conectar".
      La llave queda guardada solo en ese navegador.
-   - Elegí Polaroid o Instax Square y sumá los escaneos en JPG o PNG
-     (los TIFF no se pueden leer en el navegador).
+   - Elegí Polaroid o Instax Square y sumá los escaneos (TIFF, JPG o PNG).
    - Escribí los textos, ordená si querés y tocá "Publicar".
      El sitio se actualiza solo en uno o dos minutos.
 

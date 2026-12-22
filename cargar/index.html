@@ -79,13 +79,13 @@ details ol{padding-left:20px}
 
   <section id="add" hidden>
     <h2>Agregar fotos</h2>
-    <p>Elegí el formato y sumá los escaneos. Se achican a tamaño web y se les borran los datos ocultos antes de subirlos. Usá archivos JPG o PNG: los TIFF no se pueden leer en el navegador.</p>
+    <p>Elegí el formato y sumá los escaneos. Se achican a tamaño web y se les borran los datos ocultos antes de subirlos. Acepta TIFF, JPG y PNG.</p>
     <div class="seg" role="group" aria-label="Formato">
       <button data-f="polaroid" aria-pressed="true">Polaroid</button>
       <button data-f="instax" aria-pressed="false">Instax Square</button>
     </div>
     <div class="drop" id="drop" tabindex="0" role="button">Tocá para elegir fotos o arrastralas acá</div>
-    <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple class="sr">
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/tiff,.tif,.tiff" multiple class="sr">
     <div class="msg" id="amsg" role="status"></div>
   </section>
 
@@ -100,6 +100,8 @@ details ol{padding-left:20px}
   <div class="in"><span id="pending">Sin cambios</span><button class="main" id="publish" disabled>Publicar</button></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -159,7 +161,22 @@ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles([...e.
 file.onchange=()=>{addFiles([...file.files]);file.value=''};
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`};
 const rid=()=>Math.random().toString(36).slice(2,8);
+const isTiff=f=>/tiff/.test(f.type)||/\.tiff?$/i.test(f.name);
+async function shrinkTiff(f){
+  if(!window.UTIF)throw new Error('sin lector TIFF');
+  const buf=await f.arrayBuffer(),ifds=UTIF.decode(buf);
+  const ifd=ifds.reduce((a,b)=>(b.width*b.height>(a?.width*a?.height||0)?b:a),null)||ifds[0];
+  UTIF.decodeImage(buf,ifd);
+  const w0=ifd.width,h0=ifd.height,rgba=UTIF.toRGBA8(ifd);
+  const src=document.createElement('canvas');src.width=w0;src.height=h0;
+  src.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer,rgba.byteOffset,w0*h0*4),w0,h0),0,0);
+  const k=Math.min(1,MAX/Math.max(w0,h0)),w=Math.round(w0*k),h=Math.round(h0*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);
+  src.width=src.height=0;
+  return{data:c.toDataURL('image/jpeg',Q),w,h};
+}
 async function shrink(f){
+  if(isTiff(f))return shrinkTiff(f);
   const url=URL.createObjectURL(f);
   try{
     const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
