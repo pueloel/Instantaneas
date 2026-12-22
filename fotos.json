@@ -1,3 +1,100 @@
 {
-  "fotos": []
+  "fotos": [
+    {
+      "id": "20261221-yznodd",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-yznodd.jpg",
+      "texto": "to telescope",
+      "ancho": 1376,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-vsmmkj",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-vsmmkj.jpg",
+      "texto": "",
+      "ancho": 1379,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-fx8kmd",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-fx8kmd.jpg",
+      "texto": "",
+      "ancho": 1381,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-9eia49",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-9eia49.jpg",
+      "texto": "",
+      "ancho": 1365,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-avazhm",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-avazhm.jpg",
+      "texto": "Daante",
+      "ancho": 1363,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-hndiqe",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-hndiqe.jpg",
+      "texto": "",
+      "ancho": 1360,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-qpvly1",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-qpvly1.jpg",
+      "texto": "Rei",
+      "ancho": 1363,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-6z52im",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-6z52im.jpg",
+      "texto": "Carla y Omar",
+      "ancho": 1393,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-9htraj",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-9htraj.jpg",
+      "texto": "",
+      "ancho": 1359,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-yxc313",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-yxc313.jpg",
+      "texto": "",
+      "ancho": 1361,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-nhb1sp",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-nhb1sp.jpg",
+      "texto": "",
+      "ancho": 1363,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-g4anin",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-g4anin.jpg",
+      "texto": "",
+      "ancho": 1362,
+      "alto": 1600
+    }
+  ]
 }
