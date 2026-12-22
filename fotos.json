@@ -25,19 +25,19 @@
       "alto": 1600
     },
     {
-      "id": "20261221-9eia49",
-      "formato": "instax",
-      "archivo": "fotos/instax/20261221-9eia49.jpg",
-      "texto": "",
-      "ancho": 1365,
-      "alto": 1600
-    },
-    {
       "id": "20261221-avazhm",
       "formato": "instax",
       "archivo": "fotos/instax/20261221-avazhm.jpg",
       "texto": "Daante",
       "ancho": 1363,
+      "alto": 1600
+    },
+    {
+      "id": "20261221-9eia49",
+      "formato": "instax",
+      "archivo": "fotos/instax/20261221-9eia49.jpg",
+      "texto": "",
+      "ancho": 1365,
       "alto": 1600
     },
     {
@@ -98,7 +98,7 @@
     },
     {
       "id": "20261222-u7qc3c",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-u7qc3c.jpg",
       "texto": "Pipi - Cam",
       "ancho": 1357,
@@ -106,7 +106,7 @@
     },
     {
       "id": "20261222-ivwafr",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-ivwafr.jpg",
       "texto": "Berno",
       "ancho": 1359,
@@ -114,7 +114,7 @@
     },
     {
       "id": "20261222-239vx0",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-239vx0.jpg",
       "texto": "",
       "ancho": 1357,
@@ -122,7 +122,7 @@
     },
     {
       "id": "20261222-kjo4ez",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-kjo4ez.jpg",
       "texto": "Omar",
       "ancho": 1358,
@@ -130,7 +130,7 @@
     },
     {
       "id": "20261222-6ws8qz",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-6ws8qz.jpg",
       "texto": "",
       "ancho": 1381,
@@ -138,7 +138,7 @@
     },
     {
       "id": "20261222-pvnyxw",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-pvnyxw.jpg",
       "texto": "el ratter",
       "ancho": 1359,
@@ -146,7 +146,7 @@
     },
     {
       "id": "20261222-zq9fb9",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-zq9fb9.jpg",
       "texto": "Zezé",
       "ancho": 1356,
@@ -154,7 +154,7 @@
     },
     {
       "id": "20261222-rf1wvs",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-rf1wvs.jpg",
       "texto": "",
       "ancho": 1386,
@@ -162,7 +162,7 @@
     },
     {
       "id": "20261222-kkaa49",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-kkaa49.jpg",
       "texto": "Sofi - Milo",
       "ancho": 1368,
@@ -170,7 +170,7 @@
     },
     {
       "id": "20261222-73012a",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-73012a.jpg",
       "texto": "",
       "ancho": 1362,
@@ -178,7 +178,7 @@
     },
     {
       "id": "20261222-x6eiqu",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-x6eiqu.jpg",
       "texto": "fd",
       "ancho": 1377,
@@ -186,7 +186,7 @@
     },
     {
       "id": "20261222-2zjp5e",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-2zjp5e.jpg",
       "texto": "fulbito",
       "ancho": 1362,
@@ -194,7 +194,7 @@
     },
     {
       "id": "20261222-x693g5",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-x693g5.jpg",
       "texto": "",
       "ancho": 1363,
@@ -202,7 +202,7 @@
     },
     {
       "id": "20261222-kzd0fz",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-kzd0fz.jpg",
       "texto": "",
       "ancho": 1371,
@@ -210,7 +210,7 @@
     },
     {
       "id": "20261222-t0bbc0",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-t0bbc0.jpg",
       "texto": "Bianca - Blackface gardel",
       "ancho": 1366,
@@ -218,7 +218,7 @@
     },
     {
       "id": "20261222-s1m972",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-s1m972.jpg",
       "texto": "Ocio",
       "ancho": 1358,
@@ -226,7 +226,7 @@
     },
     {
       "id": "20261222-vz4swi",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-vz4swi.jpg",
       "texto": "Sofi",
       "ancho": 1364,
@@ -234,7 +234,7 @@
     },
     {
       "id": "20261222-5h2ct5",
-      "formato": "polaroid",
+      "formato": "instax",
       "archivo": "fotos/polaroid/20261222-5h2ct5.jpg",
       "texto": "Felix - Pablo - Cam",
       "ancho": 1368,
